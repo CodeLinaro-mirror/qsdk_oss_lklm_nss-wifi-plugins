@@ -28,7 +28,7 @@
  * qca_nss_wifi_plugins_emesh_sp_wlan_rule_query()
  * 	Validate wifi_metadata from WLAN deriver
  */
-static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_query(struct emesh_sp_wifi_plugin_metadata *wifi_metadata)
+static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_query(struct sp_rule_wifi_plugin_metadata *wifi_metadata)
 {
 	struct qca_sawf_wifi_port_params wifi_param = {0};
 
@@ -46,69 +46,26 @@ static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_query(struct emesh_sp
 	ether_addr_copy(wifi_param.ra_mac, wifi_metadata->ra_mac);
 	wifi_param.bssid = (uint8_t *)kzalloc(ETH_ALEN * sizeof(uint8_t), GFP_ATOMIC);
 	ether_addr_copy(wifi_param.bssid, wifi_metadata->bssid);
-
-	/*
-	 * Get bitmap for Radio band
-	 * 	BAND 2G: BIT 1
-	 * 	BAND 5G: BIT 2
-	 * 	BAND 5GH: BIT 3
-	 * 	BAND 5GL: BIT 4
-	 * 	BAND 6G: BIT 5
-	 */
-	if (wifi_metadata->radio_band & SP_RULE_RADIO_BAND_2G) {
-		wifi_param.band.value[QCA_VDEV_BAND_2G] = SP_RULE_BAND_VALID;
-	}
-
-	if (wifi_metadata->radio_band & SP_RULE_RADIO_BAND_5G) {
-		wifi_param.band.value[QCA_VDEV_BAND_5G] = SP_RULE_BAND_VALID;
-	}
-
-	if (wifi_metadata->radio_band & SP_RULE_RADIO_BAND_5GH) {
-		wifi_param.band.value[QCA_VDEV_BAND_5GH] = SP_RULE_BAND_VALID;
-	}
-
-	if (wifi_metadata->radio_band & SP_RULE_RADIO_BAND_5GL) {
-		wifi_param.band.value[QCA_VDEV_BAND_5GL] = SP_RULE_BAND_VALID;
-	}
-
-	if (wifi_metadata->radio_band & SP_RULE_RADIO_BAND_6G) {
-		wifi_param.band.value[QCA_VDEV_BAND_6G] = SP_RULE_BAND_VALID;
-	}
-
+	memcpy(wifi_param.band.value, wifi_metadata->radio_band, SP_RULE_MAX_VDEV_PER_ML);
 	wifi_param.band.flag = (wifi_metadata->band_mode == 1);
 	memcpy(wifi_param.channel.value, wifi_metadata->radio_chan, SP_RULE_MAX_VDEV_PER_ML);
 	wifi_param.channel.flag = (wifi_metadata->channel_mode == 1);
-
-	/*
-	 * Get bitmap for Radio bandwidth
-	 * 	BANDWIDTH 20: BIT 1
-	 * 	BANDWIDTH 40: BIT 2
-	 * 	BANDWIDTH 80: BIT 3
-	 * 	BANDWIDTH 160: BIT 4
-	 * 	BANDWIDTH 80_80: BIT 5
-	 */
-	if (wifi_metadata->radio_bw & SP_RULE_RADIO_BANDWIDTH_20) {
-		wifi_param.bw.value[QCA_VDEV_BAND_2G] = SP_RULE_BAND_VALID;
-	}
-
-	if (wifi_metadata->radio_bw & SP_RULE_RADIO_BANDWIDTH_40) {
-		wifi_param.bw.value[QCA_VDEV_BAND_5G] = SP_RULE_BAND_VALID;
-	}
-
-	if (wifi_metadata->radio_bw & SP_RULE_RADIO_BANDWIDTH_80) {
-		wifi_param.bw.value[QCA_VDEV_BAND_5GH] = SP_RULE_BAND_VALID;
-	}
-
-	if (wifi_metadata->radio_bw & SP_RULE_RADIO_BANDWIDTH_160) {
-		wifi_param.bw.value[QCA_VDEV_BAND_5GL] = SP_RULE_BAND_VALID;
-	}
-
-	if (wifi_metadata->radio_bw & SP_RULE_RADIO_BANDWIDTH_80_80) {
-		wifi_param.bw.value[QCA_VDEV_BAND_6G] = SP_RULE_BAND_VALID;
-	}
-
+	memcpy(wifi_param.bw.value, wifi_metadata->radio_bw, SP_RULE_MAX_VDEV_PER_ML);
 	wifi_param.bw.flag = (wifi_metadata->bandwidth_mode == 1);
 	return qca_sdwf_match_wifi_port_params(wifi_metadata->netdev, wifi_metadata->dest_mac, wifi_param.priority, &wifi_param);
+}
+
+/*
+ * qca_nss_wifi_plugins_emesh_sp_wlan_rule_validate()
+ * 	Validate wifi_metadata from WLAN deriver
+ */
+static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_validate(struct sp_rule_wifi_plugin_metadata *wifi_metadata)
+{
+	/*
+	 * TODO: Add the WLAN api once it is available
+	 */
+	qca_wifi_plugins_info("Validating wifi params with WLAN driver\n");
+	return true;
 }
 
 /*
@@ -116,36 +73,38 @@ static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_query(struct emesh_sp
  */
 static struct emesh_sp_wifi_sawf_callbacks wifi_plugin_callback = {
 	.sawf_rule_query_callback =  qca_nss_wifi_plugins_emesh_sp_wlan_rule_query,
+	.sawf_rule_validate_callback = qca_nss_wifi_plugins_emesh_sp_wlan_rule_validate,
 };
 
 /*
- * TODO: Implement func for verify params
- */
-/*
- * qca_wifi_plugins_emesh_sp_cb_register()
+ * qca_nss_wifi_plugins_emesh_sp_cb_register()
  * 	Registers the callback
  */
-int qca_wifi_plugins_emesh_sp_cb_register(void)
+int qca_nss_wifi_plugins_emesh_sp_cb_register(void)
 {
-	/*
-	 * TODO:
-	 * 	1.Register verify param callback
-	 * 	2.Registration canbe failed, add checks for failure
-	 */
-	emesh_sp_wifi_plugin_query_wlan_rule_cb_register(&wifi_plugin_callback);
-	qca_wifi_plugins_info("\nEmesh-sp wifi-plugin callback registered\n");
+	if (sp_mapdb_wifi_plugin_validate_wlan_rule_cb_register(&wifi_plugin_callback)) {
+		qca_wifi_plugins_info("\nEmesh-sp wifi-plugin validate callback registration failed\n");
+		return -1;
+	}
+
+	if (sp_mapdb_wifi_plugin_query_wlan_rule_cb_register(&wifi_plugin_callback)) {
+		sp_mapdb_wifi_plugin_validate_wlan_rule_cb_unregister();
+		qca_wifi_plugins_info("\nEmesh-sp wifi-plugin query callback registration failed\n");
+		return -1;
+	}
+
+	qca_wifi_plugins_info("\nEmesh-sp wifi-plugin callbacks are registered\n");
+
 	return 0;
 }
 
 /*
- * qca_wifi_plugins_emesh_sp_cb_unregister()
+ * qca_nss_wifi_plugins_emesh_sp_cb_unregister()
  * 	Unregisters the callback
  */
-void qca_wifi_plugins_emesh_sp_cb_unregister(void)
+void qca_nss_wifi_plugins_emesh_sp_cb_unregister(void)
 {
-	/*
-	 * TODO:Unregister for verify params callback
-	 */
-	emesh_sp_wifi_plugin_query_wlan_rule_cb_unregister();
-	qca_wifi_plugins_info_always("\nEmesh-sp wifi-plugin callback unregisterd\n");
+	sp_mapdb_wifi_plugin_validate_wlan_rule_cb_unregister();
+	sp_mapdb_wifi_plugin_query_wlan_rule_cb_unregister();
+	qca_wifi_plugins_info_always("\nEmesh-sp wifi-plugin callbacks unregisterd\n");
 }
