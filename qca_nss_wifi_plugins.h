@@ -38,19 +38,19 @@
 /*
  * Statically compile messages at different levels
  */
-#if (EMESH_SP_WIFI_PLUGINS_DEBUG_LEVEL < 2)
+#if (QCA_WIFI_PLUGINS_DEBUG_LEVEL < 2)
 #define qca_wifi_plugins_warning(s, ...)
 #else
 #define qca_wifi_plugins_warning(s, ...) pr_warn("%s[%d]:" s, __func__, __LINE__, ##__VA_ARGS__)
 #endif
 
-#if (EMESH_SP_WIFI_PLUGINS_DEBUG_LEVEL < 3)
+#if (QCA_WIFI_PLUGINS_DEBUG_LEVEL < 3)
 #define qca_wifi_plugins_info(s, ...)
 #else
 #define qca_wifi_plugins_info(s, ...)   pr_notice("%s[%d]:" s, __func__, __LINE__, ##__VA_ARGS__)
 #endif
 
-#if (EMESH_SP_WIFI_PLUGINS_DEBUG_LEVEL < 4)
+#if (QCA_WIFI_PLUGINS_DEBUG_LEVEL < 4)
 #define qca_wifi_plugins_trace(s, ...)
 #else
 #define qca_wifi_plugins_trace(s, ...)  pr_info("%s[%d]:" s, __func__, __LINE__, ##__VA_ARGS__)
@@ -63,13 +63,13 @@
 #define qca_wifi_plugins_info_always(s, ...) printk(KERN_INFO"%s[%d]:" s, __func__, __LINE__, ##__VA_ARGS__)
 
 /*
- * qca_wifi_plugins_emesh_sp_cb_register()
+ * qca_nss_wifi_plugins_emesh_sp_cb_register()
  * 	API to register wifi_plugin callbacks
  */
-int qca_wifi_plugins_emesh_sp_cb_register(void);
+int qca_nss_wifi_plugins_emesh_sp_cb_register(void);
 
 /*
- * qca_wifi_plugins_emesh_sp_cb_unregister()
+ * qca_nss_wifi_plugins_emesh_sp_cb_unregister()
  * 	API to unregister wifi_plugin callbacks
  */
-void qca_wifi_plugins_emesh_sp_cb_unregister(void);
+void qca_nss_wifi_plugins_emesh_sp_cb_unregister(void);

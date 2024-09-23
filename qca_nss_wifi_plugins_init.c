@@ -23,41 +23,34 @@
 #include "qca_nss_wifi_plugins.h"
 
 /*
- * qca_wifi_plugin_init_module()
+ * qca_nss_wifi_plugin_init_module()
  *	QCA_WIFI_PLUGIN module init function
  */
-int __init qca_wifi_plugin_init_module(void)
+int __init qca_nss_wifi_plugin_init_module(void)
 {
 	int ret = 0;
 
-	ret = qca_wifi_plugins_emesh_sp_cb_register();
+	ret = qca_nss_wifi_plugins_emesh_sp_cb_register();
 	if (ret) {
 		qca_wifi_plugins_info_always("WIFI callback registration failed for emesh-sp-wifi-plugin\n");
 	}
 
-	/*
-	 * TODO: Register a call to verify WLAN parameters
-	 */
 	qca_wifi_plugins_info_always("QCA_WIFI_PLUGIN module loaded\n");
 	return ret;
 }
 
 /*
- * qca_wifi_plugin_exit_module()
+ * qca_nss_wifi_plugin_exit_module()
  *	QCA_WIFI_PLUGIN module exit function
  */
-static void __exit qca_wifi_plugin_exit_module(void)
+static void __exit qca_nss_wifi_plugin_exit_module(void)
 {
-	qca_wifi_plugins_emesh_sp_cb_unregister();
-
-	/*
-	 * TODO: Unregister a call to verify WLAN parameters
-	 */
+	qca_nss_wifi_plugins_emesh_sp_cb_unregister();
 	qca_wifi_plugins_info_always("QCA_WIFI_PLUGIN unloaded\n");
 }
 
-module_init(qca_wifi_plugin_init_module);
-module_exit(qca_wifi_plugin_exit_module);
+module_init(qca_nss_wifi_plugin_init_module);
+module_exit(qca_nss_wifi_plugin_exit_module);
 
 MODULE_LICENSE("Dual BSD/GPL");
 MODULE_DESCRIPTION("QCA_WIFI_PLUGIN module");
