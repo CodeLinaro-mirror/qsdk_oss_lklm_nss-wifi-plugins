@@ -92,11 +92,7 @@ static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_query(struct sp_rule_
 		return false;
 	}
 
-	/*
-	 * TODO: Change the WLAN API once the newer version is available
-	 * 	qca_sdwf_match_wifi_port_params_v2()
-	 */
-	status = qca_sdwf_match_wifi_port_params(wifi_metadata->dest_dev, wifi_metadata->dest_mac, wifi_metadata->skb_prio, &wifi_param);
+	status = qca_sdwf_match_wifi_port_params_v2(wifi_metadata->dest_dev, wifi_metadata->dest_mac, wifi_metadata->src_dev, wifi_metadata->src_mac, wifi_metadata->skb_prio, &wifi_param);
 	kfree(wifi_param.ssid);
 	kfree(wifi_param.ta_mac);
 	kfree(wifi_param.ra_mac);
