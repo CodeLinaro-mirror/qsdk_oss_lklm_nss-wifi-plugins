@@ -28,16 +28,8 @@
  * qca_nss_wifi_plugins_fill_wifi_metadata()
  * 	API to fill qca_sawf_wifi_port_params from sp_rule_wifi_plugin_metadata
  */
-static inline bool qca_nss_wifi_plugins_fill_wifi_metadata(struct qca_sawf_wifi_port_params *wifi_param, struct sp_rule_wifi_plugin_metadata *wifi_metadata)
+static inline bool qca_nss_wifi_plugins_fill_wifi_metadata(struct qca_sawf_wifi_port_params_v2 *wifi_param, struct sp_rule_wifi_plugin_metadata *wifi_metadata)
 {
-	/*
-	 * TODO : All the kzalloc should go once WLAN api has been changed
-	 */
-	wifi_param->ssid = kzalloc(strlen(wifi_metadata->ssid) + 1, GFP_ATOMIC);
-
-	if (!wifi_param->ssid) {
-		return false;
-	}
 	memcpy(wifi_param->ssid, wifi_metadata->ssid, strlen(wifi_metadata->ssid) + 1);
 	wifi_param->ac = wifi_metadata->access_class;
 	wifi_param->priority = wifi_metadata->priority;
@@ -45,29 +37,9 @@ static inline bool qca_nss_wifi_plugins_fill_wifi_metadata(struct qca_sawf_wifi_
 	wifi_param->valid_flags = wifi_metadata->valid_flags;
 	wifi_param->dscp = wifi_metadata->dscp;
 	wifi_param->ssid_len = wifi_metadata->ssid_len;
-	wifi_param->ta_mac = (uint8_t *)kzalloc(ETH_ALEN * sizeof(uint8_t), GFP_ATOMIC);
-	if (!wifi_param->ta_mac) {
-		kfree(wifi_param->ssid);
-		return false;
-	}
 
 	ether_addr_copy(wifi_param->ta_mac, wifi_metadata->ta_mac);
-	wifi_param->ra_mac = (uint8_t *)kzalloc(ETH_ALEN * sizeof(uint8_t), GFP_ATOMIC);
-	if (!wifi_param->ra_mac) {
-		kfree(wifi_param->ssid);
-		kfree(wifi_param->ta_mac);
-		return false;
-	}
-
 	ether_addr_copy(wifi_param->ra_mac, wifi_metadata->ra_mac);
-	wifi_param->bssid = (uint8_t *)kzalloc(ETH_ALEN * sizeof(uint8_t), GFP_ATOMIC);
-	if (!wifi_param->bssid) {
-		kfree(wifi_param->ssid);
-		kfree(wifi_param->ta_mac);
-		kfree(wifi_param->ra_mac);
-		return false;
-	}
-
 	ether_addr_copy(wifi_param->bssid, wifi_metadata->bssid);
 	memcpy(wifi_param->band.value, wifi_metadata->radio_band, SP_RULE_MAX_VDEV_PER_ML);
 	wifi_param->band.flag = (wifi_metadata->band_mode == 1);
@@ -85,18 +57,14 @@ static inline bool qca_nss_wifi_plugins_fill_wifi_metadata(struct qca_sawf_wifi_
  */
 static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_query(struct sp_rule_wifi_plugin_metadata *wifi_metadata)
 {
-	struct qca_sawf_wifi_port_params wifi_param = {0};
+	struct qca_sawf_wifi_port_params_v2 wifi_param = {0};
 	bool status;
 
 	if (!qca_nss_wifi_plugins_fill_wifi_metadata(&wifi_param, wifi_metadata)) {
 		return false;
 	}
 
-	status = qca_sdwf_match_wifi_port_params_v2(wifi_metadata->dest_dev, wifi_metadata->dest_mac, wifi_metadata->src_dev, wifi_metadata->src_mac, wifi_metadata->skb_prio, &wifi_param);
-	kfree(wifi_param.ssid);
-	kfree(wifi_param.ta_mac);
-	kfree(wifi_param.ra_mac);
-	kfree(wifi_param.bssid);
+	status = qca_sdwf_match_wifi_port_params(wifi_metadata->dest_dev, wifi_metadata->dest_mac, wifi_metadata->src_dev, wifi_metadata->src_mac, wifi_metadata->skb_prio, &wifi_param);
 	return status;
 
 }
@@ -107,7 +75,7 @@ static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_query(struct sp_rule_
  */
 static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_validate(struct sp_rule_wifi_plugin_metadata *wifi_metadata)
 {
-	struct qca_sawf_wifi_port_params wifi_param = {0};
+	struct qca_sawf_wifi_port_params_v2 wifi_param = {0};
 	bool status;
 
 	if (!qca_nss_wifi_plugins_fill_wifi_metadata(&wifi_param, wifi_metadata)) {
@@ -115,11 +83,7 @@ static inline bool qca_nss_wifi_plugins_emesh_sp_wlan_rule_validate(struct sp_ru
 	}
 
 	qca_wifi_plugins_info("Validating wifi params with WLAN driver\n");
-	status = qca_sdwf_validate_wifi_port_params(&wifi_param);
-	kfree(wifi_param.ssid);
-	kfree(wifi_param.ta_mac);
-	kfree(wifi_param.ra_mac);
-	kfree(wifi_param.bssid);
+	status = qca_sdwf_validate_wifi_port_params_v2(&wifi_param);
 	return status;
 }
 
