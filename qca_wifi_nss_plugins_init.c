@@ -3,14 +3,10 @@
  * SPDX-License-Identifier: ISC
  */
 
-/*
- * TODO :
- * 	ppe plugins is being removed.
- * 	ppeds_plugin code is commented.
- * 	Uncomment and merge once WLAN changes are available.
- */
 #include <qca_wifi_nss_plugins.h>
 #include <qca_wifi_nss_plugins_ecm.h>
+#include <qca_wifi_nss_plugins_ppe.h>
+#include <qca_wifi_nss_plugins_ppeds.h>
 
 /*
  * qca_wifi_plugin_init_module()
@@ -41,6 +37,27 @@ int __init qca_wifi_plugin_init_module(void)
 		return ret;
 	}
 
+#ifdef QCA_WIFI_NSS_PLUGINS_PPE_PLUGINS
+	ret = qca_wifi_nss_plugins_ppe_fse_cb_register();
+	if (ret) {
+		qca_wifi_nss_plugins_emesh_unregister();
+		qca_wifi_nss_plugins_fse_cb_unregister();
+		qca_wifi_nss_plugins_wifi_cb_unregister();
+		qca_wifi_nss_plugins_info_always("PPE_Plugin callback registration failed\n");
+		return ret;
+	}
+
+	ret = qca_wifi_nss_plugins_ppeds_cb_register();
+	if (ret) {
+		qca_wifi_nss_plugins_emesh_unregister();
+		qca_wifi_nss_plugins_fse_cb_unregister();
+		qca_wifi_nss_plugins_wifi_cb_unregister();
+		qca_wifi_nss_plugins_ppe_fse_cb_unregister();
+		qca_wifi_nss_plugins_info_always("PPEDS_Plugin callback registration failed\n");
+		return ret;
+	}
+#endif
+
 	qca_wifi_nss_plugins_info_always("QCA_WIFI_PLUGIN module loaded\n");
 	return ret;
 }
@@ -54,6 +71,10 @@ static void __exit qca_wifi_plugin_exit_module(void)
 	qca_wifi_nss_plugins_emesh_unregister();
 	qca_wifi_nss_plugins_fse_cb_unregister();
 	qca_wifi_nss_plugins_wifi_cb_unregister();
+#ifdef QCA_WIFI_NSS_PLUGINS_PPE_PLUGINS
+	qca_wifi_nss_plugins_ppe_fse_cb_unregister();
+	qca_wifi_nss_plugins_ppeds_cb_unregister();
+#endif
 
 	qca_wifi_nss_plugins_info_always("QCA_WIFI_PLUGIN unloaded\n");
 }
