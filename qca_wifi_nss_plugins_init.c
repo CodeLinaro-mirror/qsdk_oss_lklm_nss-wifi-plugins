@@ -7,6 +7,18 @@
 #include <qca_wifi_nss_plugins_ecm.h>
 #include <qca_wifi_nss_plugins_ppe.h>
 #include <qca_wifi_nss_plugins_ppeds.h>
+#include <ppe_public.h>
+
+/*
+ * Changes to enable qca-wifi-nss-plugins registration.
+ */
+#ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
+static int qca_wifi_nss_plugins_enable = 1;
+#else
+static int qca_wifi_nss_plugins_enable = 0;
+#endif
+module_param(qca_wifi_nss_plugins_enable, int, 0644);
+MODULE_PARM_DESC(qca_wifi_nss_plugins_enable, "Changes to enable qca-wifi-nss-plugins registration");
 
 /*
  * qca_wifi_plugin_init_module()
@@ -16,44 +28,48 @@ int __init qca_wifi_plugin_init_module(void)
 {
 	int ret = 0;
 
-	ret = qca_wifi_nss_plugins_emesh_register();
-	if (ret) {
-		qca_wifi_nss_plugins_info_always("EMESH callback registration failed\n");
-		return ret;
-	}
+	if (qca_wifi_nss_plugins_enable) {
 
-	ret = qca_wifi_nss_plugins_fse_cb_register();
-	if (ret) {
-		qca_wifi_nss_plugins_emesh_unregister();
-		qca_wifi_nss_plugins_info_always("FSE callback registration failed\n");
-		return ret;
-	}
+		ret = qca_wifi_nss_plugins_emesh_register();
+		if (ret) {
+			qca_wifi_nss_plugins_info_always("EMESH callback registration failed\n");
+			return ret;
+		}
 
-	ret = qca_wifi_nss_plugins_wifi_cb_register();
-	if (ret) {
-		qca_wifi_nss_plugins_emesh_unregister();
-		qca_wifi_nss_plugins_fse_cb_unregister();
-		qca_wifi_nss_plugins_info_always("WIFI callback registration failed\n");
-		return ret;
-	}
+		ret = qca_wifi_nss_plugins_fse_cb_register();
+		if (ret) {
+			qca_wifi_nss_plugins_emesh_unregister();
+			qca_wifi_nss_plugins_info_always("FSE callback registration failed\n");
+			return ret;
+		}
 
-	ret = qca_wifi_nss_plugins_ppe_fse_cb_register();
-	if (ret) {
-		qca_wifi_nss_plugins_emesh_unregister();
-		qca_wifi_nss_plugins_fse_cb_unregister();
-		qca_wifi_nss_plugins_wifi_cb_unregister();
-		qca_wifi_nss_plugins_info_always("PPE_Plugin callback registration failed\n");
-		return ret;
-	}
+		ret = qca_wifi_nss_plugins_wifi_cb_register();
+		if (ret) {
+			qca_wifi_nss_plugins_emesh_unregister();
+			qca_wifi_nss_plugins_fse_cb_unregister();
+			qca_wifi_nss_plugins_info_always("WIFI callback registration failed\n");
+			return ret;
+		}
 
-	ret = qca_wifi_nss_plugins_ppeds_cb_register();
-	if (ret) {
-		qca_wifi_nss_plugins_emesh_unregister();
-		qca_wifi_nss_plugins_fse_cb_unregister();
-		qca_wifi_nss_plugins_wifi_cb_unregister();
-		qca_wifi_nss_plugins_ppe_fse_cb_unregister();
-		qca_wifi_nss_plugins_info_always("PPEDS_Plugin callback registration failed\n");
-		return ret;
+		ret = qca_wifi_nss_plugins_ppe_fse_cb_register();
+		if (ret) {
+			qca_wifi_nss_plugins_emesh_unregister();
+			qca_wifi_nss_plugins_fse_cb_unregister();
+			qca_wifi_nss_plugins_wifi_cb_unregister();
+			qca_wifi_nss_plugins_info_always("PPE_Plugin callback registration failed\n");
+			return ret;
+		}
+
+		ret = qca_wifi_nss_plugins_ppeds_cb_register();
+		if (ret) {
+			qca_wifi_nss_plugins_emesh_unregister();
+			qca_wifi_nss_plugins_fse_cb_unregister();
+			qca_wifi_nss_plugins_wifi_cb_unregister();
+			qca_wifi_nss_plugins_ppe_fse_cb_unregister();
+			qca_wifi_nss_plugins_info_always("PPEDS_Plugin callback registration failed\n");
+			return ret;
+		}
+
 	}
 
 	qca_wifi_nss_plugins_info_always("QCA_WIFI_PLUGIN module loaded\n");
@@ -66,11 +82,13 @@ int __init qca_wifi_plugin_init_module(void)
  */
 static void __exit qca_wifi_plugin_exit_module(void)
 {
-	qca_wifi_nss_plugins_emesh_unregister();
-	qca_wifi_nss_plugins_fse_cb_unregister();
-	qca_wifi_nss_plugins_wifi_cb_unregister();
-	qca_wifi_nss_plugins_ppe_fse_cb_unregister();
-	qca_wifi_nss_plugins_ppeds_cb_unregister();
+	if (qca_wifi_nss_plugins_enable) {
+		qca_wifi_nss_plugins_emesh_unregister();
+		qca_wifi_nss_plugins_fse_cb_unregister();
+		qca_wifi_nss_plugins_wifi_cb_unregister();
+		qca_wifi_nss_plugins_ppe_fse_cb_unregister();
+		qca_wifi_nss_plugins_ppeds_cb_unregister();
+	}
 
 	qca_wifi_nss_plugins_info_always("QCA_WIFI_PLUGIN unloaded\n");
 }
