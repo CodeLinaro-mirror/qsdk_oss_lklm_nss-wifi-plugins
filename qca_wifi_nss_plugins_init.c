@@ -7,7 +7,9 @@
 #include <qca_wifi_nss_plugins_ecm.h>
 #include <qca_wifi_nss_plugins_ppe.h>
 #include <qca_wifi_nss_plugins_ppeds.h>
+#ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
 #include <ppe_public.h>
+#endif
 
 /*
  * Changes to enable qca-wifi-nss-plugins registration.

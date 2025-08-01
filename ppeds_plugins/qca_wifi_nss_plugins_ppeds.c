@@ -5,7 +5,9 @@
 
 #include <qca_wifi_nss_plugins.h>
 #include <qca_wifi_nss_plugins_ppeds.h>
+#ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
 #include <ppe_public.h>
+#endif
 
 #ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
 /*
