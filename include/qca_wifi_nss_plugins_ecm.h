@@ -9,6 +9,9 @@
 
 #include <ecm_classifier_emesh_public.h>
 #include <ecm_classifier_wifi_public.h>
+#ifdef QCA_WIFI_NSS_PLUGINS_MSCS
+#include <ecm_classifier_mscs_public.h>
+#endif
 #include <ecm_front_end_common_public.h>
 
 #define QCA_WIFI_NSS_PLUGINS_SAWF_TAG 0xAA
@@ -55,3 +58,16 @@ int qca_wifi_nss_plugins_emesh_register(void);
  */
 void qca_wifi_nss_plugins_emesh_unregister(void);
 
+#ifdef QCA_WIFI_NSS_PLUGINS_MSCS
+/*
+ * qca_wifi_nss_plugins_mscs_register()
+ *	register MSCS callbacks.
+ */
+int qca_wifi_nss_plugins_mscs_register(void);
+
+/*
+ *  qca_wifi_nss_plugins_mscs_unregister()
+ *	unregister the mscs callbacks.
+ */
+void qca_wifi_nss_plugins_mscs_unregister(void);
+#endif

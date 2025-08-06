@@ -10,13 +10,10 @@ qca-wifi-nss-plugins-objs += ecm_plugins/qca_wifi_nss_plugins_emesh.o
 
 qca-wifi-nss-plugins-objs += ecm_plugins/qca_wifi_nss_plugins_fse.o
 qca-wifi-nss-plugins-objs += ecm_plugins/qca_wifi_nss_plugins_wifi_classifier.o
+qca-wifi-nss-plugins-objs += ecm_plugins/qca_wifi_nss_plugins_mscs.o
 
-# TODO: Conditional compilation will be removed when wifi changes are merged.
-ifeq ($(QCA_WIFI_NSS_PLUGINS_PPE_PLUGINS), y)
-ccflags-y += -DQCA_WIFI_NSS_PLUGINS_PPE_PLUGINS
 qca-wifi-nss-plugins-objs += ppe_plugins/qca_wifi_nss_plugins_ppe_fse.o
 qca-wifi-nss-plugins-objs += ppeds_plugins/qca_wifi_nss_plugins_ppeds.o
-endif
 
 obj-m += qca-wifi-nss-plugins.o
 

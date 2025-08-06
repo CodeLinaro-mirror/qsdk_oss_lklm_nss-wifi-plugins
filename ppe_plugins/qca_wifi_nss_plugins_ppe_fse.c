@@ -5,8 +5,13 @@
 
 #include <qca_wifi_nss_plugins.h>
 #include <qca_wifi_nss_plugins_ppe.h>
-#include <ppe_public.h>
+#include <ath_dp_accel_cfg.h>
 
+#ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
+#include <ppe_public.h>
+#endif
+
+#ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
 /*
  * qca_wifi_nss_plugins_ppe_fse_rule_add()
  * 	Call WLAN API to add FSE rule
@@ -32,6 +37,9 @@ static struct ppe_drv_fse_ops ppe_fse_callbacks = {
 	.create_fse_rule = qca_wifi_nss_plugins_ppe_fse_rule_add,
 	.destroy_fse_rule = qca_wifi_nss_plugins_ppe_fse_rule_del,
 };
+#else
+static struct ppe_drv_fse_ops ppe_fse_callbacks = {0};
+#endif
 
 /*
  * qca_wifi_nss_plugins_ppe_fse_cb_register()

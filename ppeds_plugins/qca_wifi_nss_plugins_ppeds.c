@@ -5,15 +5,20 @@
 
 #include <qca_wifi_nss_plugins.h>
 #include <qca_wifi_nss_plugins_ppeds.h>
-#include <ppe_public.h>
+#include <ath_dp_accel_cfg.h>
 
+#ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
+#include <ppe_public.h>
+#endif
+
+#ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
 /*
  * qca_wifi_nss_plugins_ppeds_get_batched_tx_desc
  * 	get WLAN Tx descriptors and buffers
  */
 static uint32_t qca_wifi_nss_plugins_ppeds_get_batched_tx_desc(int node_id, struct ppe_ds_wlan_txdesc_elem *arr, uint32_t num_buff_req, uint32_t buff_size, uint32_t headroom)
 {
-	return ath12k_ppeds_get_batched_tx_desc(node_id, arr, num_buff_req, buff_size, headroom);
+	return ath12k_ppeds_get_batched_tx_desc_v2(node_id, arr, num_buff_req, buff_size, headroom);
 }
 
 /*
@@ -22,7 +27,7 @@ static uint32_t qca_wifi_nss_plugins_ppeds_get_batched_tx_desc(int node_id, stru
  */
 static void qca_wifi_nss_plugins_ppeds_release_tx_desc_single(int node_id, uint32_t cookie)
 {
-	ath12k_ppeds_release_tx_desc_single(node_id, cookie);
+	ath12k_ppeds_release_tx_desc_single_v2(node_id, cookie);
 }
 
 /*
@@ -31,7 +36,7 @@ static void qca_wifi_nss_plugins_ppeds_release_tx_desc_single(int node_id, uint3
  */
 static inline void qca_wifi_nss_plugins_ppeds_enable_srng_intr(int node_id, bool enable)
 {
-	ath12k_ppeds_enable_srng_intr(node_id, enable);
+	ath12k_ppeds_enable_srng_intr_v2(node_id, enable);
 }
 
 /*
@@ -40,7 +45,7 @@ static inline void qca_wifi_nss_plugins_ppeds_enable_srng_intr(int node_id, bool
  */
 static void qca_wifi_nss_plugins_ppeds_set_tcl_prod_idx(int node_id, uint16_t tcl_prod_idx)
 {
-	ath12k_ppeds_set_tcl_prod_idx(node_id, tcl_prod_idx);
+	ath12k_ppeds_set_tcl_prod_idx_v2(node_id, tcl_prod_idx);
 }
 
 /*
@@ -49,7 +54,7 @@ static void qca_wifi_nss_plugins_ppeds_set_tcl_prod_idx(int node_id, uint16_t tc
  */
 static void qca_wifi_nss_plugins_ppeds_set_reo_cons_idx(int node_id, uint16_t reo_cons_idx)
 {
-	ath12k_ppeds_set_reo_cons_idx(node_id, reo_cons_idx);
+	ath12k_ppeds_set_reo_cons_idx_v2(node_id, reo_cons_idx);
 }
 
 /*
@@ -58,7 +63,7 @@ static void qca_wifi_nss_plugins_ppeds_set_reo_cons_idx(int node_id, uint16_t re
  */
 static uint16_t qca_wifi_nss_plugins_ppeds_get_tcl_cons_idx(int node_id)
 {
-	return ath12k_ppeds_get_tcl_cons_idx(node_id);
+	return ath12k_ppeds_get_tcl_cons_idx_v2(node_id);
 }
 
 /*
@@ -67,7 +72,7 @@ static uint16_t qca_wifi_nss_plugins_ppeds_get_tcl_cons_idx(int node_id)
  */
 static uint16_t qca_wifi_nss_plugins_ppeds_get_reo_prod_idx(int node_id)
 {
-	return ath12k_ppeds_get_reo_prod_idx(node_id);
+	return ath12k_ppeds_get_reo_prod_idx_v2(node_id);
 }
 
 /*
@@ -76,14 +81,14 @@ static uint16_t qca_wifi_nss_plugins_ppeds_get_reo_prod_idx(int node_id)
  */
 static void qca_wifi_nss_plugins_ppeds_release_rx_desc(int node_id, struct ppe_ds_wlan_rxdesc_elem *arr, uint16_t count)
 {
-	ath12k_ppeds_release_rx_desc(node_id, arr, count);
+	ath12k_ppeds_release_rx_desc_v2(node_id, arr, count);
 }
 
 /**
  * ppeds_ops
  *  PPE-DS WLAN operations
  */
-static struct ppe_ds_wlan_ops ppeds_ops = {
+static struct ppe_ds_wlan_ops_v2 ppeds_ops = {
 	.get_tx_desc_many = qca_wifi_nss_plugins_ppeds_get_batched_tx_desc,
 	.release_tx_desc_single = qca_wifi_nss_plugins_ppeds_release_tx_desc_single,
 	.enable_tx_consume_intr = qca_wifi_nss_plugins_ppeds_enable_srng_intr,
@@ -93,6 +98,10 @@ static struct ppe_ds_wlan_ops ppeds_ops = {
 	.get_reo_prod_idx = qca_wifi_nss_plugins_ppeds_get_reo_prod_idx,
 	.release_rx_desc = qca_wifi_nss_plugins_ppeds_release_rx_desc,
 };
+
+#else
+static struct ppe_ds_wlan_ops_v2 ppeds_ops = {0};
+#endif
 
 /*
  * qca_wifi_nss_plugins_ppeds_cb_register
