@@ -5,13 +5,8 @@
 
 #include <qca_wifi_nss_plugins.h>
 #include <qca_wifi_nss_plugins_ppeds.h>
-#include <ath_dp_accel_cfg.h>
-
-#ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
 #include <ppe_public.h>
-#endif
 
-#ifdef ATH_WIFI_NSS_PLUGIN_ENABLE
 /*
  * qca_wifi_nss_plugins_ppeds_get_batched_tx_desc
  * 	get WLAN Tx descriptors and buffers
@@ -98,10 +93,6 @@ static struct ppe_ds_wlan_ops_v2 ppeds_ops = {
 	.get_reo_prod_idx = qca_wifi_nss_plugins_ppeds_get_reo_prod_idx,
 	.release_rx_desc = qca_wifi_nss_plugins_ppeds_release_rx_desc,
 };
-
-#else
-static struct ppe_ds_wlan_ops_v2 ppeds_ops = {0};
-#endif
 
 /*
  * qca_wifi_nss_plugins_ppeds_cb_register
