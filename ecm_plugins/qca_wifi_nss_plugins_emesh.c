@@ -78,6 +78,7 @@ static inline uint32_t qca_wifi_nss_plugins_emesh_sawf_get_mark_data(struct ecm_
 	metadata.sawf_param.dscp = sawf_flow_info->dscp;
 	metadata.sawf_param.valid_flag = qca_wifi_nss_plugins_emesh_ecm_valid_to_wifi_valid(sawf_flow_info->valid_flag);
 	metadata.sawf_param.mcast_flag = sawf_flow_info->is_mc_flow;
+	metadata.is_scs_mscs = sawf_flow_info->is_scs_mscs;
 
 	qca_wifi_nss_plugins_info("Mark SAWF params: rule_type: %u, pcp: %u, dscp: %u, service_id %u, rule_id %u\n, valid_flag %u, mcast_flag: %u, net_device: %s, peer_mac: %pM\n",
 			     metadata.sawf_param.sawf_rule_type,
