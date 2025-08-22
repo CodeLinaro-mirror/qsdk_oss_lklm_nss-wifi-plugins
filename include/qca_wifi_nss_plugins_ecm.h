@@ -71,3 +71,15 @@ int qca_wifi_nss_plugins_mscs_register(void);
  */
 void qca_wifi_nss_plugins_mscs_unregister(void);
 #endif
+
+/*
+ *  qca_wifi_nss_plugins_nl_event_start()
+ *	start netlink nl80211 event listening.
+ */
+int qca_wifi_nss_plugins_nl_event_start(void);
+
+/*
+ *  qca_wifi_nss_plugins_nl_event_stop()
+ *	stop netlink nl80211 event listening.
+ */
+int qca_wifi_nss_plugins_nl_event_stop(void);
