@@ -59,123 +59,6 @@ static int qca_wifi_nss_plugins_nl_event_rx(struct socket *sock, struct sockaddr
 }
 
 /*
- * qca_wifi_nss_plugins_nl_qos_mgmt_event()
- *	Parse and process qos mgmt events received from Wi-Fi.
- */
-void qca_wifi_nss_plugins_nl_qos_mgmt_event(struct nlmsghdr *nlh, int cmd)
-{
-	u8 peer_mac[ETH_ALEN];
-	u8 wifi_qm_type;
-	int rem_qm_desc;
-	struct genlmsghdr *gnlh;
-	struct nlattr *tb_qos_mgmt_desc;
-	struct nlattr *tb_qos_mgmt_desc_entry[NL80211_QM_DESC_ATTR_MAX + 1];
-	struct nlattr **attrs = NULL;
-	int err;
-	uint8_t wifi_qm_id;
-	uint8_t request_type;
-	struct nlattr **tb_qos_mgmt = NULL;
-
-	gnlh = nlmsg_data(nlh);
-
-	qca_wifi_nss_plugins_trace("Received NL80211_CMD_QOS_MGMT");
-
-	attrs = (struct nlattr **)kzalloc((sizeof(struct nlattr *) * (NL80211_ATTR_MAX + 1)), GFP_ATOMIC | __GFP_NOWARN);
-	if (!attrs) {
-		qca_wifi_nss_plugins_warning("%px: Not able to allocate array to parse the events \n", nlh);
-		return;
-	}
-
-	tb_qos_mgmt = (struct nlattr **)kzalloc((sizeof(struct nlattr *) * (NL80211_ATTR_MAX + 1)), GFP_ATOMIC | __GFP_NOWARN);
-	if (!tb_qos_mgmt) {
-		qca_wifi_nss_plugins_warning("%px: Not able to allocate array to parse the events \n", nlh);
-		kfree(attrs);
-		return;
-	}
-
-	/*
-	 * Parse the top-level nl80211 attributes into attrs
-	 */
-	err = nla_parse(attrs, NL80211_ATTR_MAX,
-			nlmsg_attrdata(nlh, GENL_HDRLEN),
-			nlmsg_attrlen(nlh, GENL_HDRLEN), NULL,
-			NULL);
-
-	if (err) {
-		qca_wifi_nss_plugins_warning("nla_parse failed: %d\n", err);
-		goto end;
-	}
-
-	if (!attrs[NL80211_ATTR_QOS_MGMT]) {
-		qca_wifi_nss_plugins_warning("NL80211_ATTR_QOS_MGMT is NULL: %d\n", err);
-		goto end;
-	}
-
-	err = nla_parse_nested(tb_qos_mgmt, NL80211_QM_ATTR_MAX,
-			 attrs[NL80211_ATTR_QOS_MGMT],
-			 NULL, NULL);
-
-	if (err) {
-		qca_wifi_nss_plugins_warning("nla_parse_nested failed: %d\n", err);
-		goto end;
-	}
-
-	if (!tb_qos_mgmt[NL80211_QM_ATTR_MAC_ADDR] ||
-	    !tb_qos_mgmt[NL80211_QM_ATTR_QM_TYPE] ||
-	    !tb_qos_mgmt[NL80211_QM_ATTR_DESCRIPTOR_PARAMS]) {
-		qca_wifi_nss_plugins_warning("error parsing mac addr, qm_type and descriptor params\n");
-		goto end;
-	}
-
-	ether_addr_copy(peer_mac, nla_data(tb_qos_mgmt[NL80211_QM_ATTR_MAC_ADDR]));
-
-	wifi_qm_type = nla_get_u8(tb_qos_mgmt[NL80211_QM_ATTR_QM_TYPE]);
-
-	qca_wifi_nss_plugins_trace("peer mac : %pM qm_type : %d\n", peer_mac, wifi_qm_type);
-
-	if (wifi_qm_type != QCA_WIFI_NSS_PLUGINS_NL_QM_TYPE_SCS_REQUEST)
-		goto end;
-
-	nla_for_each_nested(tb_qos_mgmt_desc, tb_qos_mgmt[NL80211_QM_ATTR_DESCRIPTOR_PARAMS], rem_qm_desc) {
-		err = nla_parse_nested(tb_qos_mgmt_desc_entry, NL80211_QM_DESC_ATTR_MAX, tb_qos_mgmt_desc, NULL, NULL);
-		if (err) {
-			qca_wifi_nss_plugins_warning("nla_parse_nested failed: %d\n", err);
-			goto end;
-		}
-
-		/*
-		 * Extract QM desc attributes
-		 */
-		if (!tb_qos_mgmt_desc_entry[NL80211_QM_DESC_ATTR_REQUEST_TYPE]) {
-			qca_wifi_nss_plugins_warning("qm type is NULL\n");
-			goto end;
-		}
-
-		if (!tb_qos_mgmt_desc_entry[NL80211_QM_DESC_ATTR_QM_ID]) {
-			qca_wifi_nss_plugins_warning("qm id is NULL\n");
-			goto end;
-		}
-
-		request_type = nla_get_u8(tb_qos_mgmt_desc_entry[NL80211_QM_DESC_ATTR_REQUEST_TYPE]);
-		if (request_type == QCA_WIFI_NSS_PLUGINS_NL_QM_SCS_REQ_REMOVE ||
-		    request_type == QCA_WIFI_NSS_PLUGINS_NL_QM_SCS_REQ_CHANGE) {
-			wifi_qm_id = nla_get_u8(tb_qos_mgmt_desc_entry[NL80211_QM_DESC_ATTR_QM_ID]);
-			qca_wifi_nss_plugins_trace("Defunct connections mac : %pM wifi_qm_type : %d wifi_qm_id : %d\n", peer_mac, wifi_qm_type, wifi_qm_id);
-			ecm_interface_defunct_qm_connections(&peer_mac[0], wifi_qm_type, wifi_qm_id);
-		} else if (request_type == QCA_WIFI_NSS_PLUGINS_NL_QM_SCS_REQ_ADD) {
-		/*
-		 * TODO: parse 5 tuple and mask from tclass element and defunct based on those
-		 */
-			ecm_interface_node_connections_defunct_by_mac_addr(&peer_mac[0]);
-		}
-	}
-
-end:
-	kfree(tb_qos_mgmt);
-	kfree(attrs);
-}
-
-/*
  * qca_wifi_nss_plugins_nl_vendor_cmd_handle()
  *	Parse and process events within the vendor cmd received from Wi-Fi.
  */
@@ -352,15 +235,9 @@ static int qca_wifi_nss_plugins_nl_event_handler(void *buf, int len)
 		case NL80211_CMD_DEL_STATION:
 			qca_wifi_nss_plugins_nl_process_link_events(nlh, hdr->cmd);
 			break;
-
-		case NL80211_CMD_QOS_MGMT:
-			qca_wifi_nss_plugins_nl_qos_mgmt_event(nlh, hdr->cmd);
-			break;
-
 		case NL80211_CMD_VENDOR:
 			qca_wifi_nss_plugins_nl_vendor_cmd_handle(nlh);
 			break;
-
 		}
 
 		nlh = NLMSG_NEXT(nlh, left);
